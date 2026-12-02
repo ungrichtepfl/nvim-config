@@ -186,6 +186,10 @@ function M.notifications(_, on_items)
   end, function(items) add_pr_and_issue_states(items, on_items) end)
 end
 
+function M.is_merged_or_closed_pull_request(item)
+  return item.kind == "PullRequest" and (item.state == "merged" or item.state == "closed")
+end
+
 function M.mark_threads_done(items, on_failure)
   for _, item in ipairs(items) do
     if item.thread then

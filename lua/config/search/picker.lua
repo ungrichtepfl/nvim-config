@@ -14,6 +14,7 @@ local M = {}
 --- @field color? fun(item: table): string? `ansi_codes` name for the status column
 --- @field google_search? string url template of a Google search with the same query
 --- @field mark_done? fun(items: table[], on_failure: fun(item: table))
+--- @field finished? fun(item: table): boolean items an action marks done all at once
 --- @field web? string|fun(query: string): string page of the results, `%s` is the query
 
 --- @param colorize fun(status: string, item: table): string
@@ -139,22 +140,42 @@ local function show_fzf_picker(fzf, picker, query, items)
     }
   end
   if picker.mark_done then
+    local mark_done = function(items)
+      for _, item in ipairs(items) do
+        state.dismissed[item.thread] = true
+      end
+      picker.mark_done(items, function(item) state.dismissed[item.thread] = nil end)
+    end
     -- `reload` keeps the picker open, `noclose` alone leaves a dead terminal
     actions["ctrl-x"] = {
       fn = function(selected)
         local marked = {}
         for _, line in ipairs(selected) do
           local item = state.by_line[line]
-          if item and item.thread then
-            state.dismissed[item.thread] = true
-            table.insert(marked, item)
-          end
+          if item and item.thread then table.insert(marked, item) end
         end
-        picker.mark_done(marked, function(item) state.dismissed[item.thread] = nil end)
+        mark_done(marked)
       end,
       reload = true,
       header = "mark done",
     }
+    if picker.finished then
+      actions["alt-x"] = {
+        fn = function()
+          local marked = {}
+          for _, item in pairs(state.by_line) do
+            if item.thread and picker.finished(item) then table.insert(marked, item) end
+          end
+          if #marked == 0 then
+            vim.notify("Nothing to mark done in " .. picker.title)
+            return
+          end
+          mark_done(marked)
+        end,
+        reload = true,
+        header = "mark all finished done",
+      }
+    end
   end
   local previewer = picker.octo and github.octo_previewer(state.octo_entries) or nil
   fzf.fzf_exec(contents, {

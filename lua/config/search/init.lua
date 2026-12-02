@@ -83,6 +83,7 @@ local pickers = {
     octo = true,
     no_input = true,
     mark_done = github.mark_threads_done,
+    finished = github.is_merged_or_closed_pull_request,
     web = github.NOTIFICATIONS_URL,
     color = github.state_color,
   },
