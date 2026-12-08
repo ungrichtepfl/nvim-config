@@ -44,5 +44,6 @@ return {
   opts = {
     shade_terminals = false, -- Do not make them look differently
     open_mapping = [[<c-t>]],
+    shell = function() return require("config.utils").terminal_shell() end,
   },
 }

@@ -1,5 +1,17 @@
 local M = {}
 
+---Shell command for new terminals: the default terminal profile of the project's VS Code settings (e.g. one that
+---loads an SDK first), else 'shell'. Only the terminal gets that environment, not Neovim itself, so plugin builds
+---do not pick up a cross compiler from CC/CXX.
+---@return string
+function M.terminal_shell()
+  local vscode_settings = require "config.vscode_settings"
+  local settings = vscode_settings.read(vim.fn.getcwd())
+  local command = settings and vscode_settings.default_terminal_command(settings)
+  if not command then return vim.o.shell end
+  return table.concat(vim.tbl_map(vim.fn.shellescape, command), " ")
+end
+
 -- Toggle Terminal --
 local term_state = {
   win = -1,
@@ -17,7 +29,7 @@ local function create_split_terminal(buf)
   else
     buf = vim.api.nvim_create_buf(false, true) -- [listed, scratch]
     vim.api.nvim_win_set_buf(win, buf)
-    vim.cmd "term" -- spawn terminal
+    vim.fn.jobstart(M.terminal_shell(), { term = true })
     vim.bo[buf].buflisted = false
   end
 

@@ -11,6 +11,7 @@ return {
   opts = {
     -- Define your formatters
     formatters_by_ft = {
+      asm = { "asmfmt" },
       slint = { "slint-lsp format" },
       rust = { "rustfmt" },
       lua = { "stylua" },
