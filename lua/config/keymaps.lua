@@ -94,9 +94,13 @@ keymap("n", "<A-q>", function()
 end, { desc = "Toggle quickfix list" })
 
 keymap("n", "<C-h>", "<cmd>set hlsearch<CR>", { desc = "Highlight all the searches" })
-keymap("n", "<C-l>", "<cmd>set nohlsearch<CR><C-l>", { desc = "Redraw screen and unhighlight" })
-keymap("i", "<C-l>", "<cmd>set nohlsearch<CR>", { desc = "Unhighlight" })
--- Taken from help to highlight while searching
+keymap(
+  "n",
+  "<C-l>",
+  "<cmd>set nohlsearch<Bar>call nvim_buf_clear_namespace(0, nvim_create_namespace('nvim.multicursor'), 0, -1)<CR><C-l>",
+  { desc = "Redraw screen, unhighlight and clear multicursors" }
+)
+keymap("i", "<C-l>", "<cmd>set nohlsearch<CR>", { desc = "Unhighlight" })-- Taken from help to highlight while searching
 vim.cmd [[ 
   augroup vimrc-incsearch-highlight
   autocmd!
