@@ -3,5 +3,10 @@ return {
   event = "BufReadPre",
   opts = {
     buftypes = { "*", "!terminal", "!prompt", "!nofile" },
+    options = {
+      parsers = {
+        names = { enable = false },
+      },
+    },
   },
 }
