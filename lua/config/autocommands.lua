@@ -4,7 +4,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
   desc = "Highlight when yanking text",
   group = general_settings,
   pattern = "*",
-  callback = function() vim.highlight.on_yank { higroup = "Search", timeout = 200 } end,
+  callback = function() vim.hl.hl_op { higroup = "Search", timeout = 200 } end,
 })
 
 -- q to close certain buffers
