@@ -101,6 +101,24 @@ return {
           close_on_exit = false, -- whether close the terminal when exit
         },
       },
+      cmake_compile_commands_options = {
+        action = "soft_link",
+        -- HACK: works around a cmake-tools.nvim bug: utils.softlink fails with EEXIST when a link to another
+        -- build directory is already there (e.g. after switching the preset). The plugin calls this right
+        -- before it links, so remove the old link here. Remove this function once the plugin is fixed.
+        target = function()
+          local cwd = vim.uv.cwd()
+          local link = cwd .. "/compile_commands.json"
+          local stat = vim.uv.fs_lstat(link)
+          if stat and stat.type == "link" then
+            local ok, err = vim.uv.fs_unlink(link)
+            if not ok then
+              vim.notify("Cannot remove old " .. link .. ": " .. tostring(err), vim.log.levels.ERROR)
+            end
+          end
+          return cwd
+        end,
+      },
     },
   },
 }
